@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment variables — NEVER commit these
+.env
+
+# Build output
+dist/
+build/
+
+# Uploaded files (auto-cleaned, but just in case)
+backend/uploads/*.pdf
+
+# User data — don't commit real user data
+backend/data/users.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
