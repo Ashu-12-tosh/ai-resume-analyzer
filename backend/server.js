@@ -8,10 +8,21 @@ const authRoutes = require('./routes/auth');
 const resumeRoutes = require('./routes/resume');
 
 const app = express();
+const isProduction = process.env.NODE_ENV === 'production';
+
+if (isProduction && !process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET is required in production.');
+}
 
 // ── Middleware ────────────────────────────────────────────────────────────────
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:3000'],
+  origin: isProduction ? process.env.FRONTEND_URL || false : allowedOrigins,
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
@@ -38,7 +49,19 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// 404 handler
+// ── Serve React app in production ─────────────────────────────────────────────
+if (isProduction) {
+  const frontendDist = path.join(__dirname, '../frontend/dist');
+
+  app.use(express.static(frontendDist));
+
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
+
+// 404 handler for API routes
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });
 });
